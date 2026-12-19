@@ -1,0 +1,6 @@
+data/raw/
+__pycache__/
+EXPLAIN.tmp.md
+QUESTIONS.md
+video/.rec/
+*.mp4

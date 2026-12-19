@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lights Out: who loses power in the next winter storm</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%226%22 fill=%22%23120f0c%22/%3E%3Crect x=%229%22 y=%229%22 width=%229%22 height=%229%22 fill=%22%23ffb547%22/%3E%3Crect x=%2222%22 y=%229%22 width=%229%22 height=%229%22 fill=%22%23ffb547%22/%3E%3Crect x=%229%22 y=%2222%22 width=%229%22 height=%229%22 fill=%22%23ffb547%22/%3E%3Crect x=%2222%22 y=%2222%22 width=%229%22 height=%229%22 fill=%22%232a2420%22 stroke=%22%238fd3ff%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header>
+  <div class="brand">
+    <span class="windows" aria-hidden="true"><i></i><i></i><i></i><i class="off"></i></span>
+    <div>
+      <h1>Lights Out</h1>
+      <p>Which counties lose power in the next winter storm, and how many people there run medical equipment on electricity.</p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button id="tab-replay" role="tab" aria-selected="true">Replay a past storm</button>
+    <button id="tab-next" role="tab" aria-selected="false">Next 7 days</button>
+    <a href="deck.html" class="tab-link">How it was tested</a>
+  </nav>
+</header>
+
+<main>
+  <section id="map-wrap">
+    <svg id="map" role="img" aria-label="Map of United States counties colored by predicted chance of a power outage"></svg>
+    <div id="legend">
+      <div class="lg-row"><span class="ramp"></span><span>Chance this county loses power (at least 5 percent of homes)</span></div>
+      <div class="lg-row"><span class="ring"></span><span id="lg-ring">Actually lost power that day</span></div>
+      <div class="lg-row"><span class="flag"></span><span>On the call list</span></div>
+    </div>
+    <div id="tip" role="status"></div>
+  </section>
+
+  <aside class="panel" id="panel-replay">
+    <div class="step">Pick a storm day the model never saw</div>
+    <div id="storm-list" class="storm-list"></div>
+    <div id="score" class="score"></div>
+    <div class="rules" role="radiogroup" aria-label="Which ranking to draw">
+      <button class="rule on" id="rule-model" data-k="p_model">Lights Out model</button>
+      <button class="rule" id="rule-hist" data-k="p_hist">Past outages only</button>
+      <button class="rule" id="rule-ice" data-k="p_ice">Storm warning rule</button>
+    </div>
+    <div class="step">Call list for this day</div>
+    <ol id="call-replay" class="call"></ol>
+  </aside>
+
+  <aside class="panel hidden" id="panel-next">
+    <div class="step">Pick a state</div>
+    <select id="state"></select>
+    <div class="days" id="days"></div>
+    <div id="next-status" class="score"></div>
+    <div class="step">Who to call first <button id="dl" class="small">Download list</button></div>
+    <ol id="call-next" class="call"></ol>
+  </aside>
+</main>
+
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

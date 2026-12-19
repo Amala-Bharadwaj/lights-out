@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lights Out: how it was tested</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root { --night: #120f0c; --night-2: #1c1814; --line: #3a322b; --lamp: #ffb547; --ice: #8fd3ff; --dark: #ff5a4e; --text: #f3ead9; --muted: #b3a690; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; font-family: "IBM Plex Sans", sans-serif; color: var(--text); background: radial-gradient(ellipse at 30% 0%, #2a2018 0%, var(--night) 60%); }
+.slide { position: absolute; inset: 0; padding: 8vh 8vw; display: flex; flex-direction: column; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
+.slide.on { opacity: 1; pointer-events: auto; }
+.kicker { font-family: "IBM Plex Mono", monospace; font-size: 18px; color: var(--lamp); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 18px; }
+h1, h2 { font-family: "Fraunces", serif; font-weight: 800; margin: 0; line-height: 1.02; }
+h1 { font-size: 84px; }
+h2 { font-size: 58px; margin-bottom: 30px; }
+.huge { font-family: "Fraunces", serif; font-weight: 800; font-size: 210px; line-height: 0.85; color: var(--lamp); text-shadow: 0 0 40px rgba(255, 181, 71, 0.3); }
+p.lead { font-size: 28px; line-height: 1.45; max-width: 1150px; margin: 18px 0 0; }
+.src { position: absolute; left: 8vw; bottom: 5vh; font-size: 15px; color: var(--muted); max-width: 80vw; }
+.row { display: flex; gap: 64px; align-items: center; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, 18px); gap: 6px; width: 560px; }
+.grid i { width: 18px; height: 18px; background: var(--lamp); box-shadow: 0 0 8px rgba(255, 181, 71, 0.5); transition: background 0.4s, box-shadow 0.4s; }
+.grid i.off { background: #2a2420; box-shadow: none; outline: 1px solid rgba(143, 211, 255, 0.4); }
+.flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; align-items: stretch; }
+.box { border: 1px solid var(--line); background: var(--night-2); padding: 20px; border-radius: 14px; font-size: 19px; line-height: 1.45; position: relative; }
+.box b { display: block; font-family: "Fraunces", serif; font-size: 26px; margin-bottom: 8px; color: var(--text); }
+.box.hot { border-color: var(--lamp); box-shadow: 0 0 0 1px var(--lamp), 0 0 30px rgba(255, 181, 71, 0.15); }
+.box:not(:last-child)::after { content: ""; position: absolute; right: -19px; top: 50%; width: 18px; height: 2px; background: var(--lamp); }
+.bars { display: grid; gap: 22px; max-width: 1300px; }
+.bar { display: grid; grid-template-columns: 360px 1fr 170px; align-items: center; gap: 22px; font-size: 26px; }
+.bar i { display: block; height: 44px; border-radius: 8px; background: #4a4036; width: 0; transition: width 1.2s cubic-bezier(.2, .8, .2, 1); }
+.bar.me i { background: var(--ice); box-shadow: 0 0 24px rgba(143, 211, 255, 0.35); }
+.bar b { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 30px; }
+table { border-collapse: collapse; font-size: 21px; }
+th, td { padding: 9px 22px; text-align: right; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+th { font-family: "IBM Plex Mono", monospace; font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; }
+td { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+td.win { color: var(--ice); font-weight: 500; }
+ul.plain { font-size: 25px; line-height: 1.5; max-width: 1350px; padding-left: 28px; }
+ul.plain li { margin-bottom: 12px; }
+.nav { position: fixed; right: 3vw; bottom: 4vh; font-family: "IBM Plex Mono", monospace; font-size: 15px; color: var(--muted); z-index: 5; }
+a { color: var(--lamp); }
+</style>
+</head>
+<body>
+
+<section class="slide on">
+  <div class="kicker">Texas, February 2021</div>
+  <div class="row">
+    <div class="huge">246</div>
+    <p class="lead">people died in Winter Storm Uri after millions of Texas homes lost power for days in freezing cold. About two thirds of the deaths were from hypothermia.</p>
+  </div>
+  <div class="src">Source: Texas Department of State Health Services, February 2021 Winter Storm-Related Deaths, final report, December 30, 2021, as reported by the Texas Tribune, January 2, 2022.</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Today, across the United States</div>
+  <div class="row">
+    <div class="grid" id="grid" aria-hidden="true"></div>
+    <div>
+      <h1 id="s2-dme"></h1>
+      <p class="lead">Medicare patients have a claim for electricity-dependent medical equipment at home: oxygen concentrators, ventilators, home dialysis, power wheelchairs. When a winter storm is coming, they and the people who look after them have to decide whether to leave before the roads close.</p>
+    </div>
+  </div>
+  <div class="src">Source: HHS emPOWER public REST service, county totals, read December 19, 2026.</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">How Lights Out works</div>
+  <h2>Built on six winters of real outages</h2>
+  <div class="flow">
+    <div class="box"><b>Outages</b>Department of Energy EAGLE-I records of customers without power in every county, every 15 minutes, December to March, <span id="s3-range"></span>.</div>
+    <div class="box"><b>Weather</b>NOAA nClimGrid daily rain, snow water and temperature for every county, plus peak wind gusts from the three nearest airport weather stations.</div>
+    <div class="box hot"><b>Model</b>Gradient boosted decision trees trained on <span id="s3-train"></span> county days from January 2020 to March 2023. A county "goes dark" when at least <span id="s3-th"></span> of its homes lose power.</div>
+    <div class="box hot"><b>Test</b>Frozen, then scored on <span id="s3-test"></span> county days from November 2023 to December 2025 that it never saw.</div>
+    <div class="box"><b>In your browser</b>The trees run on the live Open-Meteo forecast, and each county carries its emPOWER count of people on electric equipment.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Does it work? <span id="s4-days"></span> storm days it never saw</div>
+  <h2>If you call the top counties each storm day, how many really went dark?</h2>
+  <div class="bars" id="bars"></div>
+  <p class="lead" id="s4-note" style="font-size:22px;color:var(--muted)"></p>
+</section>
+
+<section class="slide">
+  <div class="kicker">The biggest storm days in the test</div>
+  <h2>Storm by storm</h2>
+  <table id="tbl"></table>
+</section>
+
+<section class="slide">
+  <div class="kicker">What it gets wrong</div>
+  <h2>Limits, stated plainly</h2>
+  <ul class="plain" id="limits">
+    <li>The test feeds the model the weather that really happened. In real use the forecast has its own errors, so live accuracy will be lower.</li>
+    <li>Airport wind gusts and the Open-Meteo forecast gusts are measured differently, so live wind readings are only an approximation of what the model learned from.</li>
+    <li>A county is a big place. A county can "go dark" while most of it keeps power, and a single town can lose power without the county reaching the threshold.</li>
+    <li>emPOWER counts only Medicare patients with an equipment claim. Children and younger adults on home equipment are not in the count.</li>
+  </ul>
+  <p class="lead">Open the tool: <a href="index.html">Lights Out</a></p>
+</section>
+
+<div class="nav"><span id="pos"></span> &nbsp; arrow keys to move</div>
+
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+let at = 0;
+const fmt = n => n.toLocaleString("en-US");
+const show = i => {
+  at = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle("on", k === at));
+  document.getElementById("pos").textContent = `${at + 1} / ${slides.length}`;
+  if (at === 1) lightsOff();
+  if (at === 3) document.querySelectorAll(".bar i").forEach(i => (i.style.width = i.dataset.w));
+};
+addEventListener("keydown", e => { if (["ArrowRight", "PageDown", " "].includes(e.key)) show(at + 1); if (["ArrowLeft", "PageUp"].includes(e.key)) show(at - 1); });
+addEventListener("click", e => { if (e.target.tagName !== "A") show(at + (e.clientX > innerWidth / 3 ? 1 : -1)); });
+
+const grid = document.getElementById("grid");
+for (let i = 0; i < 300; i++) grid.append(document.createElement("i"));
+function lightsOff() {
+  const cells = [...grid.children];
+  cells.forEach(c => c.classList.remove("off"));
+  cells.forEach((c, i) => setTimeout(() => Math.random() < 0.35 && c.classList.add("off"), 400 + Math.random() * 1800));
+}
+
+Promise.all([fetch("data/stats.json").then(r => r.json()), fetch("data/counties.json").then(r => r.json())]).then(([s, cs]) => {
+  document.getElementById("s2-dme").textContent = fmt(cs.reduce((a, c) => a + (c.dme || 0), 0));
+  document.getElementById("s3-range").textContent = "2020 to 2025";
+  document.getElementById("s3-train").textContent = fmt(s.n_train_rows);
+  document.getElementById("s3-test").textContent = fmt(s.n_test_rows);
+  document.getElementById("s3-th").textContent = `${Math.round(s.threshold * 100)} percent`;
+  document.getElementById("s4-days").textContent = s.storm_days;
+  const names = { p_model: "Lights Out model", p_hist: "Past outages only", p_ice: "Storm warning rule" };
+  const max = s.storm_total;
+  document.getElementById("bars").innerHTML = ["p_model", "p_hist", "p_ice"].map(k =>
+    `<div class="bar ${k === "p_model" ? "me" : ""}"><span>${names[k]}</span><i data-w="${(100 * s.storm_hits[k]) / max}%"></i><b>${fmt(s.storm_hits[k])}</b></div>`).join("");
+  document.getElementById("s4-note").textContent = `${fmt(max)} county outages in total on these days. Each day, each method names as many counties as really went dark that day; the bar counts how many of its picks were right. The storm warning rule flags freezing precipitation of 6 mm or more, or gusts of 50 knots or more.`;
+  const top = [...s.per_day].sort((a, b) => b.n_out - a.n_out).slice(0, 8);
+  let rows = `<tr><th>Day</th><th>Counties dark</th><th>Lights Out</th><th>Past outages</th><th>Warning rule</th></tr>`;
+  top.forEach(d => {
+    const best = Math.max(d.p_model, d.p_hist, d.p_ice);
+    rows += `<tr><td>${new Date(d.date + "T12:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</td><td>${d.n_out}</td>` +
+      ["p_model", "p_hist", "p_ice"].map(k => `<td class="${d[k] === best ? "win" : ""}">${d[k]}</td>`).join("") + "</tr>";
+  });
+  document.getElementById("tbl").innerHTML = rows;
+  show(new URLSearchParams(location.search).get("s") - 1 || 0);
+});
+</script>
+</body>
+</html>
